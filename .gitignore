@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+build/
+dist/
+
+# Venvs
+.venv/
+.venv_asr/
+.venv_*/
+venv/
+env/
+
+# Env files + secrets
+.env
+.env.local
+*.key
+*.pem
+hf_*.txt
+or_key*
+OR_key*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# uv
+.uv/
+
+# Test outputs + scratch
+.pytest_cache/
+.coverage
+htmlcov/
+_smoke*/
+_tmp*/
+_s2s_outputs/
+
+# Large artifacts that shouldn't go in git
+*.wav
+*.mp3
+*.flac
+*.ogg
+# Exception: let specific test/reference wavs be committed by adding them with `git add -f`

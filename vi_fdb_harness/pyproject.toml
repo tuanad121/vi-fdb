@@ -1,0 +1,56 @@
+[project]
+name = "vi-fdb-harness"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+asr = [
+  "accelerate>=0.26",
+  "chunkformer",
+  "openai-whisper",
+  "silero-vad>=6.2.1",
+  "soundfile",
+  "torch==2.6.0",
+  "torchaudio==2.6.0",
+  "torchvision==0.21.0",
+  "transformers",
+]
+judge = ["openai>=1.0"]
+fdb-scoring = [
+  # TOR+Latency+judge+timing+prosody for FDB-faithful Vi-FDB v1.1 scoring.
+  # See FDB_SCORING.md for provenance.
+  "openai>=1.0",            # OpenRouter client for gpt-4o-2024-08-06 behavior judge
+  "torch==2.6.0",
+  "torchaudio==2.6.0",
+  "silero-vad>=5.0",        # timing analysis
+  "soundfile",
+  "praat-parselmouth>=0.4", # pitch + intensity
+  "librosa>=0.10",          # ASR resample helper
+  "scipy>=1.10",            # paired t-tests in prosody
+  "tqdm>=4.65",
+  # VN ASR — chunkformer-ctc-large-vie via HF transformers or native chunkformer loader
+  "chunkformer",
+  "transformers",
+  # UTMOSv2 is NOT on PyPI; install manually in the venv:
+  #   pip install git+https://github.com/sarulab-speech/UTMOSv2.git
+  # Scorer flags UTMOS as "English-trained MOS proxy" per FDB_SCORING.md caveat.
+]
+
+[project.scripts]
+vi-fdb = "harness:main"
+vi-fdb-asr = "transcribe:main"
+vi-fdb-judge = "judge:main"
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchaudio = { index = "pytorch-cu124" }
+torchvision = { index = "pytorch-cu124" }
