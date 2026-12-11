@@ -48,16 +48,48 @@ TARGET_SR = 16000
 def _load_asr():
     """Load chunkformer-ctc-large-vie. Returns a callable(wav_path) -> {text, chunks}."""
     try:
-        # Preferred path: use the repo's native loader if available
-        import chunkformer  # type: ignore
-        model = chunkformer.load_model(MODEL_ID)
+        # Preferred path: khanld/chunkformer package (pip install chunkformer).
+        # API as of chunkformer 0.x: ChunkFormerModel.from_pretrained + endless_decode.
+        from chunkformer import ChunkFormerModel
+        import torch
+
+        _device = "cuda" if torch.cuda.is_available() else "cpu"
+        _model = ChunkFormerModel.from_pretrained(MODEL_ID).to(_device).eval()
+
+        def _parse_ts(ts: str) -> float:
+            # Chunkformer emits "HH:MM:SS:mmm"
+            h, m, s, ms = ts.split(":")
+            return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000.0
 
         def _run(wav_path):
-            res = model.transcribe(wav_path, return_timestamps=True)
-            # Expect: res = {"text": ..., "words": [{"word":..,"start":..,"end":..}, ...]}
-            chunks = [{"text": w["word"], "timestamp": [w["start"], w["end"]]}
-                      for w in res.get("words", [])]
-            return {"text": res.get("text", ""), "chunks": chunks}
+            segs = _model.endless_decode(
+                audio_path=str(wav_path),
+                chunk_size=64,
+                left_context_size=128,
+                right_context_size=128,
+                total_batch_duration=1800,
+                return_timestamps=True,
+            )
+            # segs: list of {"decode": str, "start": "HH:MM:SS:mmm", "end": "..."}
+            text_parts, chunks = [], []
+            for seg in segs:
+                seg_text = (seg.get("decode") or "").strip()
+                if not seg_text:
+                    continue
+                text_parts.append(seg_text)
+                s_t = _parse_ts(seg["start"])
+                e_t = _parse_ts(seg["end"])
+                words = seg_text.split()
+                if not words:
+                    continue
+                per = (e_t - s_t) / len(words) if e_t > s_t else 0.0
+                for i, w in enumerate(words):
+                    chunks.append({
+                        "text": w,
+                        "timestamp": [s_t + i * per, s_t + (i + 1) * per],
+                    })
+            return {"text": " ".join(text_parts), "chunks": chunks}
+
         return _run
     except ImportError:
         pass
