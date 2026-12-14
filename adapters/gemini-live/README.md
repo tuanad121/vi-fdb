@@ -64,3 +64,12 @@ Live API requires `http_options=HttpOptions(api_version='v1beta')` — the defau
 ## Cost
 
 Gemini free tier covers ~1500 bidi sessions per day. A 60-sample Vi-FDB sweep = 60 bidi sessions + 60 Gemini 2.5 Flash transcriptions ≈ $0. OR judge calls ≈ $0.02 for 60.
+
+A 120-sample 2× sweep (`pick_sweep_samples_n20.py`) runs in the same free tier and costs ≈ $0.04 for OR judge calls.
+
+## Sample counts
+
+- `pick_sweep_samples.py` — 60 samples (10 per task × 6 tasks), initial sweep (2026-12-13, seed 2026).
+- `pick_sweep_samples_n20.py` — 120 samples (20 per task × 6 tasks), 2× sweep (2026-12-13, seed 2026). Headline baseline on HF: `baseline_streaming_scores_n20.json`.
+
+Both pickers share a deterministic seed and a pooled 4-context stratification (office + phone_call + shopping + travel).
