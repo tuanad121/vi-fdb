@@ -67,9 +67,20 @@ Gemini free tier covers ~1500 bidi sessions per day. A 60-sample Vi-FDB sweep = 
 
 A 120-sample 2× sweep (`pick_sweep_samples_n20.py`) runs in the same free tier and costs ≈ $0.04 for OR judge calls.
 
+A 600-sample n=100 sweep (`pick_sweep_samples_n100.py`) also runs in free tier (600 bidi sessions < 1500/day cap) and costs ≈ $0.20 for OR judge calls.
+
 ## Sample counts
 
 - `pick_sweep_samples.py` — 60 samples (10 per task × 6 tasks), initial sweep (2026-12-13, seed 2026).
-- `pick_sweep_samples_n20.py` — 120 samples (20 per task × 6 tasks), 2× sweep (2026-12-13, seed 2026). Headline baseline on HF: `baseline_streaming_scores_n20.json`.
+- `pick_sweep_samples_n20.py` — 120 samples (20 per task × 6 tasks), 2× sweep (2026-12-13, seed 2026).
+- `pick_sweep_samples_n100.py` — **600 samples (100 per task × 6 tasks), stable baseline sweep (2026-12-13, seed 2026). Current headline baseline on HF:** `baseline_streaming_scores_n100.json`.
 
-Both pickers share a deterministic seed and a pooled 4-context stratification (office + phone_call + shopping + travel).
+All pickers share a deterministic seed and a pooled 4-context stratification (office + phone_call + shopping + travel). At n=100 the per-task × per-context breakdown is 25/cell (see `agg_n100.py`).
+
+## Aggregation
+
+```bash
+python agg_n100.py        # per-task + per-task × context with Wilson 95% CIs
+```
+
+Reads `streaming_scores_n100.json`, writes `agg_n100.json` + prints a human-readable table.
